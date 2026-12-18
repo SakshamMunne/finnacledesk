@@ -38,8 +38,8 @@ For each question, write two or three sentences in your own words, with one real
 1.
 2.
 3.
-4.
+4.My application retries the Gemini API call up to 3 times using exponential backoff, with increasing waiting times. If all attempts fail, it raises a friendly error instead of crashing.
 5.
 6.
-7.
+7.In my test, one Gemini response used 44 input tokens and 37 output tokens, making 81 tokens in total. The response took approximately 4.63 seconds. I can use LangSmith to monitor token usage and cost.
 8.
