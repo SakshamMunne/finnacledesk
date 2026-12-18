@@ -36,10 +36,10 @@ Some answers come from what **you** built, and some from the full FinnacleDesk y
 For each question, write two or three sentences in your own words, with one real number or file name from your build.
 
 1.
-2.
+2.The `found_rule_ids()` function acts as a filter that only returns rule IDs found in both the reply AND the passages retrieved from the search. It extracts all rule IDs mentioned in Gemini's reply using a regex pattern, then checks each one against a set of valid IDs from the search results, so made-up IDs like FIN-099 are automatically excluded. This prevents hallucinations from appearing as citations.
 3.
 4.My application retries the Gemini API call up to 3 times using exponential backoff, with increasing waiting times. If all attempts fail, it raises a friendly error instead of crashing.
 5.
-6.
+6.Module 2 uses Chroma vector database to store handbook rules as embeddings, allowing semantic search by cosine similarity rather than keyword matching. The `search()` function returns the top 5 most similar passages with scores clamped between 0 and 1, while `found_rule_ids()` uses a set for O(1) membership checking and a list to preserve first-mention order when filtering rule IDs.
 7.In my test, one Gemini response used 44 input tokens and 37 output tokens, making 81 tokens in total. The response took approximately 4.63 seconds. I can use LangSmith to monitor token usage and cost.
 8.
