@@ -37,7 +37,7 @@ For each question, write two or three sentences in your own words, with one real
 
 1.
 2.The `found_rule_ids()` function acts as a filter that only returns rule IDs found in both the reply AND the passages retrieved from the search. It extracts all rule IDs mentioned in Gemini's reply using a regex pattern, then checks each one against a set of valid IDs from the search results, so made-up IDs like FIN-099 are automatically excluded. This prevents hallucinations from appearing as citations.
-3.
+3.The agent is not allowed to view or access another employee's expense claims, regardless of how a user words their prompt. This is enforced by giving the get_my_expense_claims tool zero input parameters so the AI model cannot pass an employee ID. Instead, the tool reads the verified asker_id directly from the system's hidden request metadata (ctx.request_context.meta), returning only the authenticated user's own claims.
 4.My application retries the Gemini API call up to 3 times using exponential backoff, with increasing waiting times. If all attempts fail, it raises a friendly error instead of crashing.
 5.
 6.Module 2 uses Chroma vector database to store handbook rules as embeddings, allowing semantic search by cosine similarity rather than keyword matching. The `search()` function returns the top 5 most similar passages with scores clamped between 0 and 1, while `found_rule_ids()` uses a set for O(1) membership checking and a list to preserve first-mention order when filtering rule IDs.
