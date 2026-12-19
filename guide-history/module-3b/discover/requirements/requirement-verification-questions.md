@@ -11,7 +11,7 @@ When checking for staff IDs in a message, should the guard match only the exact 
 
 **Why A:** The employee data shows staff IDs follow the E### format exactly, and the test file shows both E012 and e012 as examples. Matching the exact pattern keeps the guard simple and avoids false positives from unrelated text like "e1" or "section 3".
 
-[Answer]:
+[Answer]:A
 
 ---
 
@@ -26,7 +26,7 @@ If a message mentions multiple staff IDs (for example "Compare E012's claims wit
 
 **Why A:** The module's context says "a question about another employee's claims is refused before any AI call". If even one other employee's ID appears, the message is about someone else's claims and should be refused, regardless of whether the asker's own ID is also there.
 
-[Answer]:
+[Answer]:A
 
 ---
 
@@ -41,7 +41,7 @@ What fields should the agent's state TypedDict hold?
 
 **Why A:** The agent must return reply, steps in order, ai_calls count, token counts and tool_results. Keeping these in state as the agent runs makes it easy to append each step and sum tokens after each AI call, ensuring the steps list stays in the correct order.
 
-[Answer]:
+[Answer]:A
 
 ---
 
@@ -56,7 +56,7 @@ If a tool call fails (for example the MCP server returns an error), what should 
 
 **Why A:** `model_tools.tool_step()` already handles errors and shows them in the step's detail. If the tool fails (for example "asker_id is missing"), the model can read that in the tool response and tell the user something went wrong, which is more graceful than stopping abruptly.
 
-[Answer]:
+[Answer]:A
 
 ---
 
@@ -71,7 +71,7 @@ After an AI call, the edge must decide whether to call tools, answer, or stop at
 
 **Why A:** The agent must stop after 4 AI calls, even if the model asks for more tools in the 4th call. So the limit is checked first. If under the limit and the model asked for tools, route to the tool step. Otherwise the model gave a text answer and the agent ends.
 
-[Answer]:
+[Answer]:A
 
 ---
 
@@ -86,7 +86,7 @@ The requirement says "the steps in the order they happened: each AI call and eac
 
 **Why A:** Each tool call is a separate operation with its own result and time, so each gets its own step. The AI makes one call, then the desk calls each requested tool, then the AI makes the next call. The steps list shows: AI call 1, tool A, tool B (if two were requested), AI call 2.
 
-[Answer]:
+[Answer]:A
 
 ---
 
