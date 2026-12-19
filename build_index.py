@@ -89,53 +89,39 @@ def clean_markdown(text: str) -> str:
 
 
 def split_into_rules(text: str) -> list[dict]:
-    """Split the handbook into rules: one passage per rule. (Module 2: yours to fill.)
-
-    Each rule starts with a heading that RULE_ID_PATTERN matches, for example "### **FIN-001 Meals**":
-    group 1 is the rule ID (FIN-001), group 2 the title (Meals). A rule's text runs from the end of its
-    heading to the start of the next heading (or to the end of the handbook), with spaces trimmed.
-
-    Return a list of dicts, in handbook order, each with:
-    rule_id, title, text, and full_content = f"{rule_id} {title}\n\n{text}" (the text that is embedded).
-    """
-    # Step 1.1: Find all rule headings using RULE_ID_PATTERN
+    """Split handbook at rule headings, one rule per passage."""
+    rules = []
+    
+    # Find all rule headings with their positions
     matches = list(RULE_ID_PATTERN.finditer(text))
     
-    # Step 1.2: Store match information (position, rule_id, title)
-    rules_info = []
-    for match in matches:
-        rule_id = match.group(1)  # e.g., "FIN-001"
-        title = match.group(2)     # e.g., "Meals"
-        text_start = match.end()   # Position after the heading line
-        rules_info.append((text_start, rule_id, title))
+    if not matches:
+        logger.warning("No rule headings found in handbook")
+        return rules
     
-    # Build the list of rules
-    rules = []
-    for i, (text_start, rule_id, title) in enumerate(rules_info):
-        # Step 1.3: Determine where this rule's text ends
-        if i + 1 < len(rules_info):
-            # Text ends at the start of the next rule heading
-            next_match = matches[i + 1]
-            text_end = next_match.start()
+    for i, match in enumerate(matches):
+        rule_id = match.group(1)
+        title = match.group(2).strip()
+        
+        # Extract rule text from this heading to the next heading (or end)
+        start_pos = match.end()
+        if i + 1 < len(matches):
+            end_pos = matches[i + 1].start()
         else:
-            # Last rule: text runs to end of handbook
-            text_end = len(text)
+            end_pos = len(text)
         
-        # Step 1.4: Extract and clean the text
-        raw_text = text[text_start:text_end]
-        cleaned_text = raw_text.strip()
+        rule_text = text[start_pos:end_pos].strip()
         
-        # Step 1.5: Build full_content for embedding
-        full_content = f"{rule_id} {title}\n\n{cleaned_text}"
-        
-        # Step 1.6: Add rule dictionary to result list
         rules.append({
             "rule_id": rule_id,
             "title": title,
-            "text": cleaned_text,
-            "full_content": full_content
+            "text": rule_text,
+            "full_content": f"{rule_id} {title}\n\n{rule_text}"
         })
+        
+        logger.debug(f"Extracted rule: {rule_id} - {title} ({len(rule_text)} chars)")
     
+    logger.info(f"Split handbook into {len(rules)} rules")
     return rules
 
 
