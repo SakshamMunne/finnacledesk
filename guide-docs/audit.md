@@ -153,3 +153,10 @@ The evals run in replay mode, using pre-recorded Gemini responses from `evals/re
 - Malicious receipts with hidden instructions are caught and sent to the manager (security: the system resists prompt injection)
 
 **Ready for commit:** Yes, after the key check and staging files review.
+
+## Commit, 2026-12-20T12:40:46Z
+**Student said:** "Please make sure guide-docs/guide-state.md and audit.md are up to date. Then run git add -A and check the staged files for keys with this one command, which prints file names only: git grep --cached -lE \"AIza[0-9A-Za-z_-]{30}|lsv2_[a-z]{2}_\". Never open or search .env. If the command lists no files, show me the staged files, then commit with the message \"Module 6: evals in CI\"."
+
+**Done:** Key check printed nothing (no keys found). Committed with message "Module 6: evals in CI" (commit 8ea65e7, 8 files changed, 425 insertions).
+
+**Decision:** Module 6 complete.
