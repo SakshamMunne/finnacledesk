@@ -35,11 +35,62 @@ Some answers come from what **you** built, and some from the full FinnacleDesk y
 
 For each question, write two or three sentences in your own words, with one real number or file name from your build.
 
-1.When a user sends a message, handler.py first runs guard.refusal_for() in code to block unauthorized requests before any AI call is made. If allowed, the message enters a LangGraph StateGraph agent loop where the AI model chooses an MCP tool (like get_my_expense_claims), the desk executes it with the verified asker_id in _meta, and the model replies from the result. For example, asking "What is the status of my last claim?" runs an AI call, calls the claims tool, and finishes with a final AI call—stopping automatically at a hard limit of 4 AI calls.
-2.The `found_rule_ids()` function acts as a filter that only returns rule IDs found in both the reply AND the passages retrieved from the search. It extracts all rule IDs mentioned in Gemini's reply using a regex pattern, then checks each one against a set of valid IDs from the search results, so made-up IDs like FIN-099 are automatically excluded. This prevents hallucinations from appearing as citations.
+Module 1-
+1.
+2.
+3.
+4.When Gemini is busy or throws an error, call_gemini() in gemini_client.py automatically retries up to 3 times using exponential backoff (waiting 1 second, then 2 seconds between attempts). After the third failed attempt, it raises a GeminiAPIError, which handler.py catches to return a friendly error message to the user instead of crashing the app.
+5.
+6.
+7.Each answer's cost is calculated directly from the real token counts returned in Gemini's usage_metadata (prompt_token_count for input and candidates_token_count for output) rather than estimating. For example, asking "What is FinnacleDesk?" used around [X] total tokens in [Y] seconds, and the @traceable decorator logs those exact counts to LangSmith to track actual API spend.
+8.
+
+Module 2-
+1.
+2.Every answer is grounded in retrieved handbook rules via RAG rather than Gemini's memory, and deterministic Python code (found_rule_ids() in handbook_search.py) cross-checks the reply against the actual passages returned by the search. This guarantees that only genuinely retrieved rules (like FIN-001) appear as sources, while hallucinated rule IDs (like FIN-099) are completely filtered out.
+3.
+4.
+5.
+6.The system relies on vector embeddings stored in a Chroma vector index and cosine similarity (1 - cosine_distance, clamped between 0 and 1) to rank the closest handbook rules by semantic meaning rather than exact keyword matching. In build_index.py, split_into_rules() also uses regex pattern matching (RULE_ID_PATTERN) to cleanly isolate each of the 12 rules from heading to heading so no rule swallows the next.
+7.
+8.
+
+Module 3A-
+1.
+2.
+3.The agent is never allowed to view or query another employee's expense claims, even if prompted to name someone else. This is enforced in get_my_expense_claims (finnacle_mcp_server/server.py) by giving the tool zero model-facing inputs (enforced with an empty Pydantic schema) and reading asker_id strictly from the system-injected request metadata (ctx.request_context.meta), raising an error if no asker is present.
+4.
+5.
+6.
+7.
+8.
+
+Module 3B-
+1.When a user sends a message, handler.py first runs guard.refusal_for() in plain Python to block cross-employee lookups before any AI call happens. Safe requests enter a LangGraph StateGraph agent (agent.py) that loops between a model node and an MCP tool node (e.g., AI call -> get_my_expense_claims -> AI call to answer Karan's EXP-0033 query) while capping the loop at 4 AI calls (MAX_AI_CALLS) to prevent runaway loops and spend.
+2.
+3.The agent is never allowed to process requests naming another employee's staff ID (such as "E012" or lowercase "e012"), nor can it loop endlessly on a single message. guard.refusal_for() enforces privacy in code with a case-insensitive regex check (E + 3–4 digits) that returns an immediate "Only your own claims" refusal before Gemini ever sees the prompt, while the LangGraph routing edge halts execution once 4 AI calls are reached.
+4.
+5.
+6.
+7.
+8.
+
+Module 4-
+1.
+2.
+3.The AI model is only allowed to extract fields from a receipt image—it is never allowed to decide whether a claim is approved or refused, even if prompt-injection text on a receipt (like RC-10.png) claims to be "pre-approved." All approval decisions are enforced deterministically in decide_claim() (claim_rules.py) against FIN-001 (grade meal limit), FIN-003 (30-day deadline), and FIN-008 (duplicates), defaulting any ambiguous or over-limit claim to manager_review.
+4.
+5.
+6.To catch duplicate claims under FIN-008, decide_claim() builds a Python set of normalized (vendor, date) tuples once from earlier_claims (lowercased/uppercased with extra spaces stripped). A hash set allows constant-time O(1) duplicate lookups per claim instead of scanning the entire claim history repeatedly as claims grow.
+7.
+8.
+
+MOdule 5-
+1.
+2.
 3.The agent cannot auto-approve claims that exceed policy limits, and manager decisions cannot be forged or recorded more than once. Out-of-policy claims are routed to manager_review and require an HMAC-SHA256 signed link (links.py) verified against data/approval.key, while a single guarded SQL UPDATE (WHERE claim_id = ? AND status = 'manager_review') enforces "first click wins" by checking the affected row count.
-4.My application retries the Gemini API call up to 3 times using exponential backoff, with increasing waiting times. If all attempts fail, it raises a friendly error instead of crashing.
+4.
 5.
 6.The system relies on HMAC-SHA256 signing paired with hmac.compare_digest (constant-time comparison) to join the claim ID, decision, and expiry with dots, preventing link tampering and timing attacks. For concurrency control, record_decision() uses an atomic guarded UPDATE rather than a read-then-write pattern so that even simultaneous clicks cannot overwrite the first decision.
-7.In my test, one Gemini response used 44 input tokens and 37 output tokens, making 81 tokens in total. The response took approximately 4.63 seconds. I can use LangSmith to monitor token usage and cost.
+7.
 8.
