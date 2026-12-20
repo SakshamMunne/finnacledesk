@@ -94,3 +94,13 @@ MOdule 5-
 6.The system relies on HMAC-SHA256 signing paired with hmac.compare_digest (constant-time comparison) to join the claim ID, decision, and expiry with dots, preventing link tampering and timing attacks. For concurrency control, record_decision() uses an atomic guarded UPDATE rather than a read-then-write pattern so that even simultaneous clicks cannot overwrite the first decision.
 7.
 8.
+
+Module 6-
+1.
+2.We verify accuracy by running automated evals in GitHub Actions CI (MODEL_MODE=replay uv run pytest evals), which tests the system against fixed scenarios in evals/scenarios.yaml. In Module 6, all 14 of 14 cases passed with a [X]% hallucination rate, catching rule breaks automatically (such as flagging receipt-normal if a rule limit is lowered) before code is deployed. (Replace [X] with the exact hallucination rate printed in your terminal).
+3.
+4.
+5.
+6.
+7.During CI testing, the eval suite runs in replay mode using pre-recorded responses in evals/recordings/, which costs $0 and requires no API key. For live production runs, our eval report tracks both token expense and response time, measuring an average cost of $[X] per answer and an average latency of [Y] seconds. (Replace [X] and [Y] with the exact cost and latency numbers from your pytest evals -s output).
+8.
